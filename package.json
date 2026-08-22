@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "description": "A 3D industrial training prototype with SMS safety alerts.",
+  "packageManager": "pnpm@11.1.3",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "typecheck": "tsc --noEmit",

@@ -50,6 +50,41 @@ pnpm build
 pnpm start
 ```
 
+## Deploy
+
+### Vercel
+
+Vercel auto-detects Next.js from this repo.
+
+1. Import `https://github.com/tumushabehappy325-bit/Comodo`.
+2. Keep the framework preset as `Next.js`.
+3. Use the default build command from `package.json`: `pnpm build`.
+4. Add environment variables for Production and Preview:
+   - `AT_API_KEY`
+   - `AT_USERNAME=sandbox`
+   - `AT_SENDER_ID` only if registered
+   - `AT_SMS_ENQUEUE=false`
+5. Deploy from the `main` branch.
+
+### Render
+
+Use Render as a Web Service, not a Static Site, because the SMS endpoint runs as a Next.js API route.
+
+Recommended settings:
+
+- Runtime: `Node`
+- Branch: `main`
+- Build Command: `pnpm install --frozen-lockfile && pnpm build`
+- Start Command: `pnpm start`
+- Environment variables:
+  - `NODE_ENV=production`
+  - `AT_API_KEY`
+  - `AT_USERNAME=sandbox`
+  - `AT_SENDER_ID` only if registered
+  - `AT_SMS_ENQUEUE=false`
+
+The included `render.yaml` captures these defaults for a cleaner Render setup.
+
 ## Tech Stack
 
 - Next.js 16
