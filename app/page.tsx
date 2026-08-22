@@ -137,6 +137,18 @@ function CursorMarker({ position, color, inside }: { position: THREE.Vector3; co
   </group>
 }
 
+function CameraRig({ zoom }: { zoom: number }) {
+  const { camera } = useThree()
+
+  useEffect(() => {
+    camera.position.set(8 / zoom, 6.5 / zoom, 9 / zoom)
+    camera.lookAt(0, 1, 0)
+    camera.updateProjectionMatrix()
+  }, [camera, zoom])
+
+  return null
+}
+
 function HandControlPad({ position, accent, onMoveTo, onAct }: { position: THREE.Vector3; accent: string; onMoveTo: (point: THREE.Vector3) => void; onAct: () => void }) {
   const padRef = useRef<HTMLDivElement>(null)
 
@@ -197,6 +209,7 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
   const [held, setHeld] = useState<Equipment | null>(null)
   const [targetIndex, setTargetIndex] = useState(0)
   const [labStep, setLabStep] = useState(0)
+  const [zoom, setZoom] = useState(1)
   const [alertState, setAlertState] = useState<AlertState>('idle')
   const [alertMessage, setAlertMessage] = useState('')
   const lastEvent = useRef<Record<string, number>>({})
@@ -388,8 +401,13 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
     setToolPosition(startPosition.clone())
   }
 
+  function adjustZoom(delta: number) {
+    setZoom((current) => THREE.MathUtils.clamp(Number((current + delta).toFixed(2)), 0.75, 1.65))
+  }
+
   return <div className="relative min-h-screen w-full overflow-hidden bg-[#252a2d] text-[#eef1f2]">
     <Canvas shadows camera={{ position: [8, 6.5, 9], fov: 42 }}>
+      <CameraRig zoom={zoom} />
       <color attach="background" args={['#252a2d']} />
       <ambientLight color={config.ambient} intensity={config.ambientIntensity} />
       <rectAreaLight color="#f5f1df" intensity={5} width={5} height={1} position={[0, 6, 0]} rotation={[0, 0, 0]} />
@@ -416,7 +434,12 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
             <h1 className="font-mono text-xl font-medium tracking-tight text-[#f4f5f4] sm:text-3xl">Industrial safety simulation</h1>
           </div>
         </div>
-        <div className="hidden border border-[#566066] bg-[#2d3337]/85 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] backdrop-blur sm:block">Live training <span className="ml-2 text-[#a8d9c3]">*</span></div>
+        <div className="pointer-events-auto hidden items-center gap-2 border border-[#566066] bg-[#2d3337]/85 p-2 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] backdrop-blur sm:flex">
+          <button type="button" aria-label="Zoom out" onClick={() => adjustZoom(-0.15)} className="h-8 w-8 bg-[#3a4247] text-base leading-none text-[#f4f5f4] hover:bg-[#465057]">-</button>
+          <span className="min-w-12 text-center">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label="Zoom in" onClick={() => adjustZoom(0.15)} className="h-8 w-8 bg-[#3a4247] text-base leading-none text-[#f4f5f4] hover:bg-[#465057]">+</button>
+          <button type="button" onClick={() => setZoom(1)} className="h-8 bg-[#3a4247] px-2 text-[#f4f5f4] hover:bg-[#465057]">Fit</button>
+        </div>
       </header>
 
       <div className="pointer-events-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -429,6 +452,12 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
             <button type="button" onClick={() => interact(toolPosition)} className="border border-[#8dc9e8] px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#dcecff] hover:bg-[#3a4247]">Act here</button>
             <button type="button" onClick={triggerHazard} className="border border-[#ff8a3d] px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#ffb078] hover:bg-[#3a4247]">Trigger hazard</button>
             <button type="button" onClick={reset} className="border border-[#566066] px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] hover:bg-[#3a4247]">Reset</button>
+          </div>
+          <div className="mt-2 flex w-fit items-center gap-2 border border-[#566066] bg-[#2d3337]/85 p-1 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] sm:hidden">
+            <button type="button" aria-label="Zoom out" onClick={() => adjustZoom(-0.15)} className="h-8 w-8 bg-[#3a4247] text-base leading-none text-[#f4f5f4] hover:bg-[#465057]">-</button>
+            <span className="min-w-12 text-center">{Math.round(zoom * 100)}%</span>
+            <button type="button" aria-label="Zoom in" onClick={() => adjustZoom(0.15)} className="h-8 w-8 bg-[#3a4247] text-base leading-none text-[#f4f5f4] hover:bg-[#465057]">+</button>
+            <button type="button" onClick={() => setZoom(1)} className="h-8 bg-[#3a4247] px-2 text-[#f4f5f4] hover:bg-[#465057]">Fit</button>
           </div>
         </div>
 
