@@ -172,7 +172,7 @@ function HandControlPad({ position, accent, onMoveTo, onAct }: { position: THREE
         moveFromPointer(event)
       }}
       onDoubleClick={onAct}
-      className="relative h-32 touch-none overflow-hidden border border-[#566066] bg-[#202528]"
+      className="relative h-24 touch-none overflow-hidden border border-[#566066] bg-[#202528] sm:h-32"
     >
       <div className="absolute left-1/2 top-0 h-full w-px bg-[#566066]/70" />
       <div className="absolute left-0 top-1/2 h-px w-full bg-[#566066]/70" />
@@ -388,7 +388,7 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
     setToolPosition(startPosition.clone())
   }
 
-  return <div className="relative h-screen w-full overflow-hidden bg-[#252a2d] text-[#eef1f2]">
+  return <div className="relative min-h-screen w-full overflow-hidden bg-[#252a2d] text-[#eef1f2]">
     <Canvas shadows camera={{ position: [8, 6.5, 9], fov: 42 }}>
       <color attach="background" args={['#252a2d']} />
       <ambientLight color={config.ambient} intensity={config.ambientIntensity} />
@@ -406,22 +406,23 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
       <OrbitControls makeDefault minDistance={4} maxDistance={17} target={[0, 1, 0]} enableDamping />
     </Canvas>
 
-    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-8">
+    <div className="pointer-events-none absolute inset-0 overflow-y-auto p-3 sm:p-6 lg:p-8">
+      <div className="flex min-h-full flex-col justify-between gap-4">
       <header className="pointer-events-auto flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <img src="/comodo-logo.svg" alt="Comodo" className="h-12 w-12 shrink-0 rounded-md bg-white p-1 shadow-xl" />
+          <img src="/comodo-logo.svg" alt="Comodo" className="h-10 w-10 shrink-0 rounded-md bg-white p-1 shadow-xl sm:h-12 sm:w-12" />
           <div>
             <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#aab3b7]">Comodo / safety trainer</div>
-            <h1 className="font-mono text-2xl font-medium tracking-tight text-[#f4f5f4] sm:text-3xl">Industrial safety simulation</h1>
+            <h1 className="font-mono text-xl font-medium tracking-tight text-[#f4f5f4] sm:text-3xl">Industrial safety simulation</h1>
           </div>
         </div>
         <div className="hidden border border-[#566066] bg-[#2d3337]/85 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] backdrop-blur sm:block">Live training <span className="ml-2 text-[#a8d9c3]">*</span></div>
       </header>
 
-      <div className="pointer-events-auto flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-md border-l-2 border-[#8dc9e8] bg-[#252a2d]/80 py-2 pl-4 backdrop-blur-sm">
+      <div className="pointer-events-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-md border-l-2 border-[#8dc9e8] bg-[#252a2d]/80 py-2 pl-3 backdrop-blur-sm sm:pl-4">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#aab3b7]">{config.label} / score {score}/100</p>
-          <p className="mt-1 text-xl font-medium text-[#f4f5f4]">{status}</p>
+          <p className="mt-1 text-base font-medium text-[#f4f5f4] sm:text-xl">{status}</p>
           <p className="mt-2 font-mono text-xs text-[#aab3b7]">{held ? `Holding ${held}` : 'Empty hand'} | {inside ? 'inside workspace' : 'outside workspace'} | best {priorScore}/100</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={nextSafeStep} className="bg-[#8dc9e8] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#252a2d] hover:bg-[#a8d9c3]">Next safe step</button>
@@ -431,7 +432,7 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
           </div>
         </div>
 
-        <div className="flex w-full max-w-sm flex-col gap-3 border border-[#566066] bg-[#2d3337]/95 p-3 shadow-2xl backdrop-blur sm:w-80">
+        <div className="flex w-full max-w-sm flex-col gap-2 border border-[#566066] bg-[#2d3337]/95 p-3 shadow-2xl backdrop-blur sm:w-80 sm:gap-3">
           <label className="flex flex-col gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#aab3b7]">Environment</span>
             <select aria-label="Change environment scenario" value={scenario} onChange={(e) => changeScenario(e.target.value as Scenario)} className="cursor-pointer bg-[#3a4247] px-3 py-2 font-mono text-sm text-[#f4f5f4] outline-none">
@@ -459,6 +460,7 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
             {alertMessage && <p role="status" className={`mt-2 font-mono text-[10px] ${alertState === 'error' ? 'text-[#ffb078]' : 'text-[#a8d9c3]'}`}>{alertMessage}</p>}
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
