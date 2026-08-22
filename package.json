@@ -5,6 +5,7 @@
   "description": "A 3D industrial training prototype with SMS safety alerts.",
   "scripts": {
     "dev": "next dev",
+    "typecheck": "tsc --noEmit",
     "build": "next build",
     "start": "next start"
   },
