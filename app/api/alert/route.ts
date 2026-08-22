@@ -1,29 +1,29 @@
 import { NextResponse } from 'next/server'
-import africastalking from 'africastalking'
-
-// Get sandbox credentials from africastalking.com dashboard → sandbox app.
-const username = process.env.AT_USERNAME || 'sandbox'
+import { buildTrainingAlertMessage, normalizePhoneNumber, sendTrainingSms } from '@/lib/africas-talking'
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { type, scenario, status, phoneNumber, message, traineeName, score, detail } = body
-    if (!phoneNumber || (!message && !detail)) return NextResponse.json({ error: 'phoneNumber and message are required' }, { status: 400 })
-    if (typeof phoneNumber !== 'string' || !/^\+[1-9]\d{7,14}$/.test(phoneNumber.replace(/\s/g, ''))) return NextResponse.json({ error: 'Use an international phone number.' }, { status: 400 })
-    const prefix = type === 'hazard' ? 'BuildMe HAZARD' : type === 'improvement' ? 'BuildMe IMPROVEMENT' : 'BuildMe ALERT'
-    const finalMessage = `${prefix} | ${traineeName || 'Trainee'} | ${scenario || 'environment'} | ${detail || message} | Score: ${score ?? 'n/a'}/100`
+    const phoneNumber = normalizePhoneNumber(body?.phoneNumber)
+    const message = buildTrainingAlertMessage(body)
+    const result = await sendTrainingSms(phoneNumber, message)
 
-    if (!process.env.AT_API_KEY) {
-      return NextResponse.json({ error: 'SMS credentials are not configured. Add AT_API_KEY to .env.local.' }, { status: 503 })
+    return NextResponse.json({
+      ok: true,
+      provider: 'africastalking',
+      to: phoneNumber,
+      message,
+      result,
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to send SMS alert.'
+    const status = message.includes('credentials') ? 503 : message.includes('phone') ? 400 : 500
+
+    if (status === 500) {
+      console.error('[comodo] SMS alert failed:', error)
     }
 
-    const client = africastalking({ username, apiKey: process.env.AT_API_KEY })
-    const result = await client.SMS.send({ to: phoneNumber.replace(/\s/g, ''), message: finalMessage })
-
-    return NextResponse.json({ ok: true, scenario, status, result })
-  } catch (error) {
-    console.error('[v0] SMS alert failed:', error)
-    return NextResponse.json({ error: 'Unable to send SMS alert. Check the phone number and sandbox credentials.' }, { status: 500 })
+    return NextResponse.json({ error: message }, { status })
   }
 }
 

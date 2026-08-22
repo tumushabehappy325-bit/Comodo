@@ -28,9 +28,20 @@ Create `.env.local` from `.env.local.example` and add your Africa's Talking sand
 ```bash
 AT_API_KEY=your_sandbox_api_key
 AT_USERNAME=sandbox
+AT_SENDER_ID=
+AT_SMS_ENQUEUE=false
 ```
 
 Use international phone format in the app, for example `+256700000000`.
+
+### Africa's Talking Rules Used
+
+- Create an Africa's Talking app and API key from the dashboard.
+- Use `AT_USERNAME=sandbox` when testing in the sandbox.
+- Use international phone format for every recipient, for example `+256700000000`.
+- Use `AT_SENDER_ID` only when you have a registered sender ID for production.
+- Keep `AT_API_KEY` in `.env.local`; never commit real credentials.
+- Set `AT_SMS_ENQUEUE=true` only when you want queued SMS delivery behavior.
 
 ## Build
 
