@@ -38,10 +38,13 @@ Use international phone format in the app, for example `+256700000000`.
 
 - Create an Africa's Talking app and API key from the dashboard.
 - Use `AT_USERNAME=sandbox` when testing in the sandbox.
+- Sandbox messages appear in the Africa's Talking simulator, not on a real handset.
 - Use international phone format for every recipient, for example `+256700000000`.
 - Use `AT_SENDER_ID` only when you have a registered sender ID for production.
 - Keep `AT_API_KEY` in `.env.local`; never commit real credentials.
 - Set `AT_SMS_ENQUEUE=true` only when you want queued SMS delivery behavior.
+
+You can verify deployment configuration without sending SMS by opening `/api/alert`.
 
 ## Build
 

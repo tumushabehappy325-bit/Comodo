@@ -20,6 +20,18 @@ export interface SmsConfig {
   enqueue: boolean
 }
 
+export class SmsProviderError extends Error {
+  statusCode: number
+  providerMessage?: string
+
+  constructor(message: string, statusCode = 502, providerMessage?: string) {
+    super(message)
+    this.name = 'SmsProviderError'
+    this.statusCode = statusCode
+    this.providerMessage = providerMessage
+  }
+}
+
 export function getSmsConfig(env: NodeJS.ProcessEnv = process.env): SmsConfig {
   return {
     apiKey: env.AT_API_KEY,
@@ -59,17 +71,22 @@ export async function sendTrainingSms(to: string, message: string, config: SmsCo
     throw new Error('SMS credentials are not configured. Add AT_API_KEY to .env.local.')
   }
 
-  const client = africastalking({
-    username: config.username,
-    apiKey: config.apiKey,
-  })
+  try {
+    const client = africastalking({
+      username: config.username,
+      apiKey: config.apiKey,
+    })
 
-  return client.SMS.send({
-    to: [to],
-    message,
-    ...(config.senderId ? { senderId: config.senderId } : {}),
-    ...(config.enqueue ? { enqueue: true } : {}),
-  })
+    return client.SMS.send({
+      to: [to],
+      message,
+      ...(config.senderId ? { senderId: config.senderId } : {}),
+      ...(config.enqueue ? { enqueue: true } : {}),
+    })
+  } catch (error) {
+    const providerMessage = getProviderErrorMessage(error)
+    throw new SmsProviderError(`Africa's Talking rejected the SMS request: ${providerMessage}`, 502, providerMessage)
+  }
 }
 
 function normalizeAlertType(type: unknown): AlertType {
@@ -83,4 +100,47 @@ function cleanText(value: unknown, fallback: string): string {
 
   const cleaned = value.replace(/\s+/g, ' ').trim()
   return cleaned || fallback
+}
+
+function getProviderErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+
+  if (isRecord(error)) {
+    const responseData = isRecord(error.response) ? error.response.data : undefined
+    const responseMessage = getMessageFromRecord(responseData)
+
+    if (responseMessage) {
+      return responseMessage
+    }
+
+    const directMessage = getMessageFromRecord(error)
+    if (directMessage) {
+      return directMessage
+    }
+  }
+
+  return 'Check the API key, username, recipient, sandbox simulator, and sender ID.'
+}
+
+function getMessageFromRecord(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined
+
+  for (const key of ['message', 'Message', 'error', 'Error']) {
+    const message = value[key]
+    if (typeof message === 'string' && message.trim()) return message.trim()
+  }
+
+  const smsMessageData = value.SMSMessageData
+  if (isRecord(smsMessageData)) {
+    const message = smsMessageData.Message
+    if (typeof message === 'string' && message.trim()) return message.trim()
+  }
+
+  return undefined
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
