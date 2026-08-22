@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { Footer } from '@/components/footer'
 
 type Scenario = 'welding' | 'lab-experiment' | 'assembly-line'
 type Equipment = 'flask' | 'burner' | 'rack'
