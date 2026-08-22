@@ -3,19 +3,10 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'BuildMe — Industrial Environment Builder',
-  description: 'A fast, customizable React Three Fiber prototype for industrial and lab environments.',
-  generator: 'v0.app',
+  title: 'Comodo — Industrial Safety Simulation',
+  description: 'A 3D industrial safety trainer with SMS alerts for instructors.',
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
       {
         url: '/icon.svg',
         type: 'image/svg+xml',
