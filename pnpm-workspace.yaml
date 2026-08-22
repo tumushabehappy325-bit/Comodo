@@ -6,3 +6,6 @@ overrides:
 
 ignoredBuiltDependencies:
   - msw
+
+allowBuilds:
+  msw: set this to true or false
