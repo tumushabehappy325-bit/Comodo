@@ -137,6 +137,54 @@ function CursorMarker({ position, color, inside }: { position: THREE.Vector3; co
   </group>
 }
 
+function HandControlPad({ position, accent, onMoveTo, onAct }: { position: THREE.Vector3; accent: string; onMoveTo: (point: THREE.Vector3) => void; onAct: () => void }) {
+  const padRef = useRef<HTMLDivElement>(null)
+
+  function moveFromPointer(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = padRef.current?.getBoundingClientRect()
+    if (!rect) return
+
+    const x = THREE.MathUtils.clamp((event.clientX - rect.left) / rect.width, 0, 1)
+    const y = THREE.MathUtils.clamp((event.clientY - rect.top) / rect.height, 0, 1)
+    const worldX = THREE.MathUtils.lerp(-4.2, 4.2, x)
+    const worldZ = THREE.MathUtils.lerp(-1.8, 1.8, y)
+    onMoveTo(new THREE.Vector3(worldX, 1.5, worldZ))
+  }
+
+  const thumbX = `${THREE.MathUtils.mapLinear(position.x, -4.2, 4.2, 0, 100)}%`
+  const thumbY = `${THREE.MathUtils.mapLinear(position.z, -1.8, 1.8, 0, 100)}%`
+
+  return <div className="border-t border-[#566066] pt-3">
+    <div className="mb-2 flex items-center justify-between gap-3">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#aab3b7]">Hand control</span>
+      <button type="button" onClick={onAct} className="border border-[#8dc9e8] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#dcecff] hover:bg-[#3a4247]">Grab</button>
+    </div>
+    <div
+      ref={padRef}
+      role="application"
+      aria-label="Hand drag control"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        moveFromPointer(event)
+      }}
+      onPointerMove={(event) => {
+        if (event.buttons === 0 && event.pointerType !== 'touch') return
+        moveFromPointer(event)
+      }}
+      onDoubleClick={onAct}
+      className="relative h-32 touch-none overflow-hidden border border-[#566066] bg-[#202528]"
+    >
+      <div className="absolute left-1/2 top-0 h-full w-px bg-[#566066]/70" />
+      <div className="absolute left-0 top-1/2 h-px w-full bg-[#566066]/70" />
+      <div className="absolute inset-3 border border-[#566066]/70" />
+      <div
+        className="absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-xl"
+        style={{ left: thumbX, top: thumbY, backgroundColor: accent }}
+      />
+    </div>
+  </div>
+}
+
 function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenario }) {
   const [scenario, setScenario] = useState(initialScenario)
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -392,6 +440,8 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
               <option value="assembly-line">Assembly line</option>
             </select>
           </label>
+
+          <HandControlPad position={toolPosition} accent={config.accent} onMoveTo={moveTo} onAct={() => interact(toolPosition)} />
 
           <div className="grid grid-cols-3 gap-2 border-t border-[#566066] pt-3">
             <button type="button" onClick={() => moveTool(0, -0.25)} className="col-start-2 bg-[#3a4247] px-3 py-2 font-mono text-xs text-[#f4f5f4] hover:bg-[#465057]">Up</button>
