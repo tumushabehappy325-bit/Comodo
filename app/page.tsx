@@ -360,9 +360,12 @@ function BuildMe({ scenario: initialScenario = 'welding' }: { scenario?: Scenari
 
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-8">
       <header className="pointer-events-auto flex items-start justify-between gap-4">
-        <div>
-          <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#aab3b7]"><span className="h-2 w-2 rounded-full bg-[#8dc9e8]" />Comodo / safety trainer</div>
-          <h1 className="font-mono text-2xl font-medium tracking-tight text-[#f4f5f4] sm:text-3xl">Industrial safety simulation</h1>
+        <div className="flex items-start gap-3">
+          <img src="/comodo-logo.svg" alt="Comodo" className="h-12 w-12 shrink-0 rounded-md bg-white p-1 shadow-xl" />
+          <div>
+            <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#aab3b7]">Comodo / safety trainer</div>
+            <h1 className="font-mono text-2xl font-medium tracking-tight text-[#f4f5f4] sm:text-3xl">Industrial safety simulation</h1>
+          </div>
         </div>
         <div className="hidden border border-[#566066] bg-[#2d3337]/85 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#aab3b7] backdrop-blur sm:block">Live training <span className="ml-2 text-[#a8d9c3]">*</span></div>
       </header>
